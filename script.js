@@ -1793,6 +1793,7 @@ $("videosGrid").addEventListener("click", function(event) {
 });
 
 $("videosModal").addEventListener("click", function(event) {
+
     if (event.target === $("videosModal")) {
         closeVideos();
     }
