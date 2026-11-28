@@ -122,8 +122,7 @@ function renderUnits() {
                 <p>👥 ${unit.patients} pacientes</p>
                 <p>👩‍⚕️ ${unit.professionals} profissionais</p>
                 <p>Lotação: <strong class="${statusClass}">${status}</strong></p>
-                <button type="button"
-                    onclick="showUnitDetails(${unit.id})">
+                <button type="button" onclick="showUnitDetails(${unit.id})">
                     Ver detalhes
                 </button>
             </article>
@@ -160,135 +159,605 @@ $("lotFilter").addEventListener("change", renderUnits);
 ========================= */
 
 const professionals = [
-    {
-        id: 1,
-        name: "Dra. Ana Souza",
-        specialty: "Clínica Geral",
-        unit: "UBS Central",
-        schedule: "08:00 às 14:00"
-    },
-    {
-        id: 2,
-        name: "Dr. Carlos Oliveira",
-        specialty: "Cardiologia",
-        unit: "Hospital Municipal",
-        schedule: "09:00 às 16:00"
-    },
-    {
-        id: 3,
-        name: "Dra. Mariana Lima",
-        specialty: "Pediatria",
-        unit: "UBS Vila Rami",
-        schedule: "08:00 às 15:00"
-    },
-    {
-        id: 4,
-        name: "Dr. Pedro Santos",
-        specialty: "Ortopedia",
-        unit: "Hospital Municipal",
-        schedule: "10:00 às 17:00"
-    },
-    {
-        id: 5,
-        name: "Dra. Julia Martins",
-        specialty: "Dermatologia",
-        unit: "UBS Jardim do Lago",
-        schedule: "08:00 às 13:00"
-    }
-];
+    { name: "Dra. Ana Oliveira", specialty: "Clínica Geral", unit: "UBS Central", available: true },
+    { name: "Dr. Pedro Almeida", specialty: "Clínica Geral", unit: "UBS Central", available: true },
+    { name: "Dra. Camila Ferreira", specialty: "Clínica Geral", unit: "UBS Jardim Saúde", available: true },
+
+    { name: "Dr. Lucas Mendes", specialty: "Cardiologia", unit: "Hospital Municipal", available: true },
+    { name: "Dra. Isabela Rocha", specialty: "Cardiologia", unit: "Centro de Atendimento", available: false },
+
+    { name: "Dra. Mariana Costa", specialty: "Pediatria", unit: "UBS Jardim Saúde", available: true },
+    { name: "Dr. Felipe Martins", specialty: "Pediatria", unit: "Hospital Municipal", available: true },
+
+    { name: "Dra. Beatriz Lima", specialty: "Dermatologia", unit: "Centro de Atendimento", available: true },
+    { name: "Dra. Laura Ribeiro", specialty: "Dermatologia", unit: "Hospital Municipal", available: false },
+
+    { name: "Dr. Rafael Santos", specialty: "Ortopedia", unit: "Hospital Municipal", available: false },
+    { name: "Dra. Júlia Carvalho", specialty: "Ortopedia", unit: "Centro de Atendimento", available: true },
+
+    { name: "Dra. Renata Alves", specialty: "Ginecologia", unit: "UBS Central", available: true },
+    { name: "Dr. Gustavo Nunes", specialty: "Ginecologia", unit: "Hospital Municipal", available: true },
+
+    { name: "Dra. Patrícia Souza", specialty: "Obstetrícia", unit: "Hospital Municipal", available: true },
+    { name: "Dr. André Barros", specialty: "Neurologia", unit: "Hospital Municipal", available: true },
+    { name: "Dra. Fernanda Melo", specialty: "Neurologia", unit: "Centro de Atendimento", available: false },
+
+    { name: "Dra. Aline Moreira", specialty: "Psiquiatria", unit: "Centro de Atendimento", available: true },
+    { name: "Dr. Eduardo Freitas", specialty: "Psiquiatria", unit: "Hospital Municipal", available: true },
+
+    { name: "Dra. Carolina Dias", specialty: "Endocrinologia", unit: "Centro de Atendimento", available: true },
+    { name: "Dr. Marcelo Teixeira", specialty: "Gastroenterologia", unit: "Hospital Municipal", available: true },
+    { name: "Dra. Bianca Ramos", specialty: "Pneumologia", unit: "Hospital Municipal", available: false },
+    { name: "Dr. Thiago Cardoso", specialty: "Oftalmologia", unit: "Centro de Atendimento", available: true },
+    { name: "Dra. Natália Martins", specialty: "Otorrinolaringologia", unit: "Centro de Atendimento", available: true },
+    { name: "Dr. Ricardo Lopes", specialty: "Urologia", unit: "Hospital Municipal", available: true },
+    { name: "Dra. Daniela Castro", specialty: "Reumatologia", unit: "Hospital Municipal", available: false },
+    { name: "Dr. Bruno Vieira", specialty: "Infectologia", unit: "Hospital Municipal", available: true },
+    { name: "Dra. Sônia Pereira", specialty: "Geriatria", unit: "UBS Jardim Saúde", available: true },
+    { name: "Dra. Letícia Azevedo", specialty: "Nutrição", unit: "UBS Central", available: true },
+    { name: "Dr. Vinícius Gomes", specialty: "Fisioterapia", unit: "Centro de Atendimento", available: true },
+    { name: "Dra. Gabriela Pinto", specialty: "Psicologia", unit: "UBS Jardim Saúde", available: true },
+    { name: "Dr. Henrique Batista", specialty: "Odontologia", unit: "UBS Central", available: true },
+    { name: "Dra. Michele Duarte", specialty: "Enfermagem", unit: "UBS Jardim Saúde", available: true }
+].map((person, index) => ({
+    ...person,
+    id: index + 1,
+    days: [1, 2, 3, 4, 5],
+    times: ["08:00", "09:00", "10:00", "13:00", "14:00", "15:00"]
+}));
 
 function renderProfessionals() {
-    $("professionals").innerHTML = professionals.map(person => `
+    const container = $("professionals");
+    if (!container) return;
+
+    container.innerHTML = professionals.map(person => `
         <article class="professional-card">
             <span>👩‍⚕️</span>
             <h3>${escapeHTML(person.name)}</h3>
             <p>${escapeHTML(person.specialty)}</p>
             <p>🏥 ${escapeHTML(person.unit)}</p>
-            <p>🕒 ${escapeHTML(person.schedule)}</p>
+            <p class="${person.available ? "green" : "red"}">
+                ${person.available ? "● Disponível" : "● Indisponível"}
+            </p>
         </article>
     `).join("");
 }
 
-function fillProfessionalSelect() {
-    const select = $("professionalSelect");
+/* =========================
+   AGENDA DE CONSULTAS
+========================= */
 
-    select.innerHTML = '<option value="">Selecione um profissional</option>';
+const APPOINTMENT_STORAGE_KEY = "vivasus_appointments";
 
-    professionals.forEach(person => {
-        const option = document.createElement("option");
-        option.value = person.name;
-        option.textContent = `${person.name} - ${person.specialty}`;
-        select.appendChild(option);
+function getAppointments() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(APPOINTMENT_STORAGE_KEY)
+        ) || [];
+    } catch (error) {
+        console.error("Erro ao carregar agendamentos:", error);
+        return [];
+    }
+}
+
+function saveAppointments(appointments) {
+    try {
+        localStorage.setItem(
+            APPOINTMENT_STORAGE_KEY,
+            JSON.stringify(appointments)
+        );
+
+        return true;
+    } catch (error) {
+        console.error("Erro ao salvar agendamento:", error);
+        return false;
+    }
+}
+
+function getLocalDateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function formatAppointmentDate(dateString) {
+    const [year, month, day] = dateString.split("-").map(Number);
+
+    return new Date(year, month - 1, day).toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
     });
 }
 
-/* =========================
-   AGENDAMENTO DE CONSULTAS
-========================= */
+function isAppointmentTimePast(dateString, time) {
+    const [year, month, day] = dateString.split("-").map(Number);
+    const [hour, minute] = time.split(":").map(Number);
+
+    const appointmentDate = new Date(
+        year,
+        month - 1,
+        day,
+        hour,
+        minute
+    );
+
+    return appointmentDate <= new Date();
+}
+
+function getSelectedProfessional() {
+    const id = Number($("professionalSelect").value);
+
+    return professionals.find(person =>
+        person.id === id && person.available
+    );
+}
+
+function fillProfessionalSelect() {
+    const select = $("professionalSelect");
+    const specialty = $("specialty").value;
+
+    select.innerHTML = `
+        <option value="">Selecione um profissional</option>
+    `;
+
+    const filteredProfessionals = professionals.filter(person =>
+        person.specialty === specialty && person.available
+    );
+
+    filteredProfessionals.forEach(person => {
+        const option = document.createElement("option");
+
+        option.value = person.id;
+        option.textContent = `${person.name} — ${person.unit}`;
+
+        select.appendChild(option);
+    });
+
+    if (filteredProfessionals.length === 0) {
+        select.innerHTML = `
+            <option value="">Nenhum profissional disponível</option>
+        `;
+    }
+
+    $("appointmentDate").innerHTML = `
+        <option value="">Selecione primeiro um profissional</option>
+    `;
+
+    $("appointmentDate").disabled = true;
+
+    $("appointmentTime").innerHTML = `
+        <option value="">Selecione primeiro uma data</option>
+    `;
+
+    $("appointmentTime").disabled = true;
+}
+
+function updateAvailableDates() {
+    const professional = getSelectedProfessional();
+    const dateSelect = $("appointmentDate");
+    const timeSelect = $("appointmentTime");
+
+    dateSelect.innerHTML = "";
+    timeSelect.innerHTML = "";
+
+    timeSelect.disabled = true;
+
+    if (!professional) {
+        dateSelect.innerHTML = `
+            <option value="">Selecione primeiro um profissional</option>
+        `;
+
+        dateSelect.disabled = true;
+
+        timeSelect.innerHTML = `
+            <option value="">Selecione primeiro uma data</option>
+        `;
+
+        return;
+    }
+
+    dateSelect.innerHTML = `
+        <option value="">Escolha uma data disponível</option>
+    `;
+
+    dateSelect.disabled = false;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const appointments = getAppointments();
+
+    let availableCount = 0;
+
+    for (let i = 0; i < 30; i++) {
+        const date = new Date(today);
+        date.setDate(today.getDate() + i);
+
+        const weekday = date.getDay();
+        const dateString = getLocalDateString(date);
+
+        if (!professional.days.includes(weekday)) {
+            continue;
+        }
+
+        const hasFreeTime = professional.times.some(time => {
+            const alreadyBooked = appointments.some(appointment =>
+                appointment.professionalId === professional.id &&
+                appointment.date === dateString &&
+                appointment.time === time
+            );
+
+            const timeHasPassed = isAppointmentTimePast(dateString, time);
+
+            return !alreadyBooked && !timeHasPassed;
+        });
+
+        if (!hasFreeTime) {
+            continue;
+        }
+
+        const option = document.createElement("option");
+
+        option.value = dateString;
+        option.textContent = formatAppointmentDate(dateString);
+
+        dateSelect.appendChild(option);
+
+        availableCount++;
+    }
+
+    if (availableCount === 0) {
+        dateSelect.innerHTML = `
+            <option value="">Nenhuma data disponível nos próximos 30 dias</option>
+        `;
+
+        dateSelect.disabled = true;
+    }
+}
+
+function updateAvailableTimes() {
+    const professional = getSelectedProfessional();
+    const selectedDate = $("appointmentDate").value;
+    const timeSelect = $("appointmentTime");
+
+    timeSelect.innerHTML = "";
+
+    if (!professional || !selectedDate) {
+        timeSelect.innerHTML = `
+            <option value="">Selecione primeiro uma data</option>
+        `;
+
+        timeSelect.disabled = true;
+        return;
+    }
+
+    const appointments = getAppointments();
+
+    const availableTimes = professional.times.filter(time => {
+        const alreadyBooked = appointments.some(appointment =>
+            appointment.professionalId === professional.id &&
+            appointment.date === selectedDate &&
+            appointment.time === time
+        );
+
+        const timeHasPassed = isAppointmentTimePast(selectedDate, time);
+
+        return !alreadyBooked && !timeHasPassed;
+    });
+
+    if (availableTimes.length === 0) {
+        timeSelect.innerHTML = `
+            <option value="">Não há horários livres nesta data</option>
+        `;
+
+        timeSelect.disabled = true;
+        return;
+    }
+
+    timeSelect.innerHTML = `
+        <option value="">Escolha um horário</option>
+    `;
+
+    availableTimes.forEach(time => {
+        const option = document.createElement("option");
+
+        option.value = time;
+        option.textContent = time;
+
+        timeSelect.appendChild(option);
+    });
+
+    timeSelect.disabled = false;
+}
+
+$("specialty").addEventListener("change", function() {
+    fillProfessionalSelect();
+});
+
+$("professionalSelect").addEventListener("change", function() {
+    updateAvailableDates();
+});
+
+$("appointmentDate").addEventListener("change", function() {
+    updateAvailableTimes();
+});
 
 $("appointmentForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
     const patient = $("patient").value.trim();
     const specialty = $("specialty").value;
-    const professional = $("professionalSelect").value;
+    const professional = getSelectedProfessional();
     const date = $("appointmentDate").value;
     const time = $("appointmentTime").value;
 
-    if (!patient || !professional || !date) {
-        $("appointmentMsg").textContent = "Preencha todos os campos.";
+    const message = $("appointmentMsg");
+
+    if (!patient || !professional || !date || !time) {
+        message.textContent =
+            "Preencha todos os campos e escolha um horário disponível.";
+
         return;
     }
 
-    const selectedDate = new Date(date + "T00:00:00");
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const appointments = getAppointments();
 
-    if (selectedDate < today) {
-        $("appointmentMsg").textContent = "Escolha uma data válida.";
+    const alreadyBooked = appointments.some(appointment =>
+        appointment.professionalId === professional.id &&
+        appointment.date === date &&
+        appointment.time === time
+    );
+
+    if (alreadyBooked || isAppointmentTimePast(date, time)) {
+        message.textContent =
+            "Esse horário não está mais disponível. Escolha outra opção.";
+
+        updateAvailableDates();
         return;
     }
 
-    $("appointmentMsg").textContent =
-        `Agendamento demonstrativo registrado para ${patient}. Especialidade: ${specialty}. Profissional: ${professional}. Data: ${selectedDate.toLocaleDateString("pt-BR")}. Horário: ${time}.`;
+    const newAppointment = {
+        id: Date.now(),
+        patient,
+        specialty,
+        professionalId: professional.id,
+        professional: professional.name,
+        unit: professional.unit,
+        date,
+        time,
+        createdAt: new Date().toISOString()
+    };
+
+    appointments.push(newAppointment);
+
+    if (!saveAppointments(appointments)) {
+        message.textContent =
+            "Não foi possível registrar o agendamento neste navegador.";
+
+        return;
+    }
+
+    message.textContent =
+        `Consulta demonstrativa confirmada!
+
+Paciente: ${patient}
+Especialidade: ${specialty}
+Profissional: ${professional.name}
+Unidade: ${professional.unit}
+Data: ${formatAppointmentDate(date)}
+Horário: ${time}`;
 
     this.reset();
+
+    fillProfessionalSelect();
 });
-
-(function setMinimumDate() {
-    const today = new Date();
-
-    const date = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0")
-    ].join("-");
-
-    $("appointmentDate").min = date;
-})();
 
 /* =========================
    MEDICAMENTOS
 ========================= */
 
 const medicines = [
-    { name: "Paracetamol", quantity: 120, unit: "UBS Central" },
-    { name: "Dipirona", quantity: 85, unit: "UBS Vila Rami" },
-    { name: "Losartana", quantity: 60, unit: "Hospital Municipal" },
-    { name: "Ibuprofeno", quantity: 0, unit: "UBS Jardim do Lago" },
-    { name: "Omeprazol", quantity: 45, unit: "UBS Central" }
+    {
+        name: "Paracetamol",
+        quantity: 120,
+        unit: "UBS Central",
+        description: "Medicamento utilizado para alívio de dor e febre. Seu uso deve seguir orientação profissional."
+    },
+    {
+        name: "Dipirona",
+        quantity: 85,
+        unit: "UBS Vila Rami",
+        description: "Medicamento utilizado para alívio de dor e febre. Consulte um profissional sobre seu uso."
+    },
+    {
+        name: "Losartana",
+        quantity: 60,
+        unit: "Hospital Municipal",
+        description: "Medicamento utilizado no tratamento da pressão arterial, conforme prescrição."
+    },
+    {
+        name: "Ibuprofeno",
+        quantity: 0,
+        unit: "UBS Jardim do Lago",
+        description: "Medicamento com ação anti-inflamatória e analgésica. Seu uso exige orientação adequada."
+    },
+    {
+        name: "Omeprazol",
+        quantity: 45,
+        unit: "UBS Central",
+        description: "Medicamento utilizado em condições relacionadas à acidez do estômago, conforme orientação profissional."
+    }
 ];
 
 function showMedicines() {
     const message = medicines.map(item =>
-        `${item.name} - ${item.unit}: ${
+        `${item.name}
+
+Unidade: ${item.unit}
+Estoque demonstrativo: ${
             item.quantity > 0
                 ? item.quantity + " unidades"
                 : "Indisponível"
-        }`
-    ).join("\n\n");
+        }
 
-    info("Consulta de medicamentos", message);
+Informação: ${item.description}`
+    ).join("\n\n------------------------------\n\n");
+
+    info(
+        "Consulta de medicamentos",
+        `${message}
+
+ATENÇÃO: os nomes e quantidades são fictícios e servem apenas para demonstração do projeto. Confirme a disponibilidade diretamente na unidade de saúde. Não utilize medicamentos sem orientação profissional.`
+    );
+}
+
+/* =========================
+   VACINAÇÃO
+========================= */
+
+const vaccines = [
+    {
+        name: "BCG",
+        description: "Ajuda a proteger contra formas graves de tuberculose, especialmente na infância."
+    },
+    {
+        name: "Hepatite B",
+        description: "Protege contra a infecção pelo vírus da hepatite B."
+    },
+    {
+        name: "Tríplice viral",
+        description: "Protege contra sarampo, caxumba e rubéola."
+    },
+    {
+        name: "Influenza",
+        description: "Ajuda a proteger contra formas graves da gripe e suas complicações."
+    },
+    {
+        name: "Febre amarela",
+        description: "É indicada conforme as recomendações de vacinação e as características de cada pessoa."
+    },
+    {
+        name: "HPV",
+        description: "Ajuda a prevenir infecções por tipos de papilomavírus humano relacionados a diferentes doenças."
+    }
+];
+
+function showVaccines() {
+    const message = vaccines.map(vaccine =>
+        `${vaccine.name}
+
+${vaccine.description}`
+    ).join("\n\n------------------------------\n\n");
+
+    info(
+        "Informações sobre vacinação",
+        `${message}
+
+COMO CONSULTAR SUA VACINAÇÃO?
+
+• Procure uma Unidade Básica de Saúde (UBS).
+• Leve sua caderneta de vacinação, se tiver.
+• Pergunte sobre as vacinas indicadas para sua idade e situação de saúde.
+• Confirme os horários e a disponibilidade diretamente na unidade.
+
+Atenção: o calendário e as recomendações podem variar conforme a idade, histórico vacinal e orientações dos profissionais de saúde.`
+    );
+}
+
+/* =========================
+   PREVENÇÃO DE DOENÇAS
+========================= */
+
+const preventionTips = [
+    {
+        title: "Prevenção da dengue",
+        description: "Evite água parada em recipientes, mantenha caixas-d'água fechadas e cuide de vasos e pneus que possam acumular água."
+    },
+    {
+        title: "Higiene das mãos",
+        description: "Lave as mãos com água e sabão, especialmente antes das refeições, após usar o banheiro e ao chegar da rua."
+    },
+    {
+        title: "Vacinação em dia",
+        description: "A vacinação ajuda a prevenir doenças e reduzir o risco de complicações. Mantenha sua caderneta atualizada."
+    },
+    {
+        title: "Consultas preventivas",
+        description: "Procure os serviços de saúde para avaliações e orientações de acordo com suas necessidades."
+    },
+    {
+        title: "Cuidados com alimentos",
+        description: "Higienize frutas e verduras, mantenha os alimentos bem armazenados e utilize água própria para consumo."
+    },
+    {
+        title: "Proteção respiratória",
+        description: "Mantenha ambientes ventilados e adote cuidados de higiene ao tossir ou espirrar."
+    }
+];
+
+function showPrevention() {
+    const message = preventionTips.map((tip, index) =>
+        `${index + 1}. ${tip.title}
+
+${tip.description}`
+    ).join("\n\n------------------------------\n\n");
+
+    info(
+        "Prevenção de doenças",
+        `${message}
+
+A prevenção é uma forma importante de proteger a saúde individual e coletiva. Em caso de sintomas ou dúvidas, procure orientação em uma unidade de saúde.`
+    );
+}
+
+/* =========================
+   HÁBITOS SAUDÁVEIS
+========================= */
+
+const healthyHabits = [
+    {
+        title: "Alimentação equilibrada",
+        description: "Procure variar os alimentos e incluir frutas, verduras, legumes, feijão e outros alimentos nutritivos na rotina."
+    },
+    {
+        title: "Hidratação",
+        description: "Beba água ao longo do dia. A quantidade necessária pode variar conforme a idade, atividade e condições de saúde."
+    },
+    {
+        title: "Movimento e atividade física",
+        description: "Pratique atividades adequadas à sua rotina e às suas condições, como caminhadas, dança, brincadeiras ou esportes."
+    },
+    {
+        title: "Sono e descanso",
+        description: "Mantenha horários regulares para dormir e procure ter um ambiente tranquilo e confortável para descansar."
+    },
+    {
+        title: "Saúde emocional",
+        description: "Reserve momentos para lazer, convivência e descanso. Conversar com pessoas de confiança também pode ajudar."
+    },
+    {
+        title: "Acompanhamento de saúde",
+        description: "Realize consultas e exames quando recomendados por profissionais e mantenha sua vacinação atualizada."
+    }
+];
+
+function showHealthyHabits() {
+    const message = healthyHabits.map((habit, index) =>
+        `${index + 1}. ${habit.title}
+
+${habit.description}`
+    ).join("\n\n------------------------------\n\n");
+
+    info(
+        "Hábitos saudáveis",
+        `${message}
+
+Pequenas atitudes incorporadas à rotina podem contribuir para o bem-estar. Escolha hábitos possíveis para sua realidade e procure orientação profissional quando necessário.`
+    );
 }
 
 /* =========================
@@ -710,8 +1179,6 @@ function getInitials(name) {
         .join("")
         .toUpperCase();
 }
-
-/* CARREGAR DADOS NA TELA */
 
 function renderPatientData() {
     const patient = getPatientData();
@@ -1197,31 +1664,68 @@ $("firstAidModal").addEventListener("click", function(event) {
 ========================= */
 
 const videos = [
-    { id: "fYZpdpF_bQ", title: "Vídeo educativo 1" },
-    { id: "PDemedkFSPo", title: "Vídeo educativo 2" },
-    { id: "A6z-jNcw0fo", title: "Vídeo educativo 3" },
-    { id: "uImVd4rBlPA", title: "Vídeo educativo 4" },
-    { id: "pn_oKccTlvc", title: "Vídeo educativo 5" },
-    { id: "gqgguKRpbQQ", title: "Vídeo educativo 6" },
-    { id: "4uxn36IGCBQ", title: "Vídeo educativo 7" },
-    { id: "T1admQD8ZII", title: "Vídeo educativo 8" }
+    {
+        id: "fYZpdFpF_bQ",
+        title: "Desmaio: como prestar primeiros socorros",
+        description: "Orientações educativas sobre como agir diante de um desmaio."
+    },
+    {
+        id: "PDemedkFSPo",
+        title: "Parada cardíaca em adultos: o que fazer?",
+        description: "Aprenda sobre o atendimento inicial em uma emergência cardíaca."
+    },
+    {
+        id: "uImVd4rBlPA",
+        title: "Engasgo: o que fazer em diferentes situações",
+        description: "Conteúdo educativo sobre engasgos e primeiros socorros."
+    },
+    {
+        id: "pn_oKccTlvc",
+        title: "Como parar um sangramento",
+        description: "Orientações sobre os cuidados iniciais em casos de sangramento."
+    },
+    {
+        id: "gqgguKRpbQQ",
+        title: "Técnicas de controle de hemorragias externas",
+        description: "Aprenda sobre cuidados iniciais em situações de hemorragia."
+    },
+    {
+        id: "4uxn36IGCBQ",
+        title: "Tipos de fratura",
+        description: "Conheça os diferentes tipos de fraturas."
+    },
+    {
+        id: "T1admQD8ZII",
+        title: "Primeiros socorros",
+        description: "Conteúdo educativo sobre cuidados em situações de emergência."
+    }
 ];
 
 function openVideos() {
-    $("videosGrid").innerHTML = videos.map(video => `
-        <article class="video-card">
-            <h3>${escapeHTML(video.title)}</h3>
+    const grid = $("videosGrid");
 
-            <div class="video-container">
-                <iframe
-                    src="https://www.youtube-nocookie.com/embed/${video.id}"
-                    title="${escapeHTML(video.title)}"
+    grid.innerHTML = videos.map(video => `
+        <article class="video-card">
+            <button
+                type="button"
+                class="video-thumbnail"
+                data-video-id="${video.id}"
+                aria-label="Assistir: ${escapeHTML(video.title)}"
+            >
+                <img
+                    src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg"
+                    alt="Miniatura do vídeo: ${escapeHTML(video.title)}"
                     loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allowfullscreen>
-                </iframe>
+                >
+                <span class="video-play-icon">▶</span>
+            </button>
+
+            <div class="video-info">
+                <h3>${escapeHTML(video.title)}</h3>
+                <p>${escapeHTML(video.description)}</p>
             </div>
+
+            <div class="video-container" id="player-${video.id}" hidden></div>
         </article>
     `).join("");
 
@@ -1229,38 +1733,68 @@ function openVideos() {
     $("videosModal").setAttribute("aria-hidden", "false");
 }
 
+function playEducationalVideo(videoId) {
+    const video = videos.find(item => item.id === videoId);
+    if (!video) return;
+
+    const player = $(`player-${videoId}`);
+    if (!player) return;
+
+    // Fecha outros vídeos que estejam sendo reproduzidos.
+    document.querySelectorAll("#videosGrid .video-container").forEach(container => {
+        container.innerHTML = "";
+        container.hidden = true;
+    });
+
+    document.querySelectorAll("#videosGrid .video-thumbnail").forEach(button => {
+        button.hidden = false;
+    });
+
+    // Mostra o vídeo selecionado.
+    const thumbnail = document.querySelector(
+        `.video-thumbnail[data-video-id="${videoId}"]`
+    );
+
+    if (thumbnail) thumbnail.hidden = true;
+
+    player.hidden = false;
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+    iframe.title = video.title;
+    iframe.loading = "lazy";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    
+    iframe.allowFullscreen = true;
+
+    player.appendChild(iframe);
+}
+
 function closeVideos() {
     $("videosModal").classList.remove("show");
     $("videosModal").setAttribute("aria-hidden", "true");
+
+    // Remove os players para interromper a reprodução.
     $("videosGrid").innerHTML = "";
 }
 
 $("openVideosBtn").addEventListener("click", openVideos);
+
 $("closeVideosBtn").addEventListener("click", closeVideos);
 
+// Clique nas miniaturas para reproduzir.
+$("videosGrid").addEventListener("click", function(event) {
+    const thumbnail = event.target.closest(".video-thumbnail");
+
+    if (!thumbnail) return;
+
+    playEducationalVideo(thumbnail.dataset.videoId);
+});
+
 $("videosModal").addEventListener("click", function(event) {
-    if (event.target === $("videosModal")) closeVideos();
-});
-
-/* =========================
-   FECHAR MODAIS
-========================= */
-
-$("modal").addEventListener("click", function(event) {
-    if (event.target === $("modal")) closeModal();
-});
-
-$("adminModal").addEventListener("click", function(event) {
-    if (event.target === $("adminModal")) closeAdmin();
-});
-
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") {
-        closeModal();
-        closeAdmin();
+    if (event.target === $("videosModal")) {
         closeVideos();
-        closePhones();
-        closeFirstAid();
     }
 });
 
