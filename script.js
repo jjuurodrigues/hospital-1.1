@@ -593,28 +593,262 @@ const medicines = [
     }
 ];
 
+/* =========================
+   PESQUISA DE MEDICAMENTOS - VIVASUS
+========================= */
+
+const MEDICINES_API_URL = "https://medicamentos.api.br/api/v1";
+
+// COLOQUE SUA CHAVE DA API AQUI
+const MEDICINES_API_KEY = "9589523de925afcde19287c314432a18";
+
 function showMedicines() {
-    const message = medicines.map(item =>
-        `${item.name}
+    $("medicinesModal").classList.add("show");
+    $("medicinesModal").setAttribute("aria-hidden", "false");
 
-Unidade: ${item.unit}
-Estoque demonstrativo: ${
-            item.quantity > 0
-                ? item.quantity + " unidades"
-                : "Indisponível"
-        }
+    $("medicineResults").innerHTML = "";
 
-Informação: ${item.description}`
-    ).join("\n\n------------------------------\n\n");
-
-    info(
-        "Consulta de medicamentos",
-        `${message}
-
-ATENÇÃO: os nomes e quantidades são fictícios e servem apenas para demonstração do projeto. Confirme a disponibilidade diretamente na unidade de saúde. Não utilize medicamentos sem orientação profissional.`
-    );
+    $("medicineSearch").focus();
 }
 
+function closeMedicines() {
+    $("medicinesModal").classList.remove("show");
+    $("medicinesModal").setAttribute("aria-hidden", "true");
+}
+
+async function searchMedicines(name) {
+    const results = $("medicineResults");
+
+    if (name.trim().length < 2) {
+        results.textContent =
+            "Digite pelo menos duas letras para pesquisar.";
+        return;
+    }
+
+    if (MEDICINES_API_KEY === "informe sua chave api aqui") {
+        results.textContent =
+            "Configure a chave de acesso da API para realizar pesquisas.";
+        return;
+    }
+
+    results.innerHTML = "<p>🔎 Pesquisando medicamentos...</p>";
+
+    try {
+        const params = new URLSearchParams({
+            nome: name.trim(),
+            porPagina: "10"
+        });
+
+        const response = await fetch(
+            `${MEDICINES_API_URL}/medicamentos?${params}`,
+            {
+                method: "GET",
+                headers: {
+                    "X-API-Key": MEDICINES_API_KEY
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Erro na consulta: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.resultados || data.resultados.length === 0) {
+            results.innerHTML =
+                "<p>Nenhum medicamento encontrado. Verifique o nome e tente novamente.</p>";
+            return;
+        }
+
+        results.innerHTML = `
+            <h3>Resultados encontrados: ${data.total}</h3>
+
+            <div class="medicine-results-list">
+                ${data.resultados.map(item => `
+                    <article class="medicine-result-card">
+
+                        <h3>${escapeHTML(item.nome)}</h3>
+
+                        <p>
+                            <strong>Princípio ativo:</strong>
+                            ${escapeHTML(item.principioAtivo || "Não informado")}
+                        </p>
+
+                        <p>
+                            <strong>Fabricante:</strong>
+                            ${escapeHTML(item.fabricante || "Não informado")}
+                        </p>
+
+                        <p>
+                            <strong>Classificação:</strong>
+                            ${escapeHTML(item.classificacao || "Não informado")}
+                        </p>
+
+                        <button
+                            type="button"
+                            class="btn medicine-detail-btn"
+                            data-registro="${escapeHTML(item.registro)}">
+                            Consultar informações
+                        </button>
+
+                    </article>
+                `).join("")}
+            </div>
+        `;
+
+    } catch (error) {
+        console.error("Erro na pesquisa de medicamentos:", error);
+
+        results.innerHTML = `
+            <p>Não foi possível realizar a pesquisa.</p>
+            <p>Verifique sua conexão e tente novamente.</p>
+        `;
+    }
+}
+
+// Consultar informações da bula
+async function showMedicineDetails(registro) {
+    const results = $("medicineResults");
+
+    results.innerHTML = "<p>Carregando informações do medicamento...</p>";
+
+    try {
+        const response = await fetch(
+            `${MEDICINES_API_URL}/medicamentos/${encodeURIComponent(registro)}/bula`,
+            {
+                method: "GET",
+                headers: {
+                    "X-API-Key": MEDICINES_API_KEY
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Erro na consulta da bula: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const sections = data.secoes || {};
+
+        const officialUrl = data.urlBulaOficial ||
+            `https://consultas.anvisa.gov.br/#/bulario/q/?numeroRegistro=${encodeURIComponent(registro)}`;
+
+        const information = [
+            {
+                title: "Para que serve?",
+                content: sections.paraQueServe
+            },
+            {
+                title: "Contraindicações",
+                content: sections.contraindicacoes
+            },
+            {
+                title: "Possíveis efeitos colaterais",
+                content: sections.efeitosColaterais
+            },
+            {
+                title: "Cuidados e precauções",
+                content: sections.precaucoes
+            },
+            {
+                title: "Composição",
+                content: sections.composicao
+            }
+        ];
+
+        results.innerHTML = `
+            <div class="medicine-details">
+
+                <h3>Informações do medicamento</h3>
+
+                <p>
+                    <strong>Registro ANVISA:</strong>
+                    ${escapeHTML(data.registro || registro)}
+                </p>
+
+                ${information.map(section => `
+                    <div class="medicine-info-item">
+                        <h4>${section.title}</h4>
+                        <p>
+                            ${section.content
+                                ? escapeHTML(section.content)
+                                : "Informação não disponível nesta bula."}
+                        </p>
+                    </div>
+                `).join("")}
+
+                <p class="medicine-source">
+                    Fonte: informações da bula associada ao registro do medicamento.
+                </p>
+
+                <a
+                    href="${escapeHTML(officialUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Consultar bula oficial na ANVISA ↗
+                </a>
+
+                <button
+                    type="button"
+                    class="btn"
+                    id="backMedicineResults">
+                    Voltar aos resultados
+                </button>
+
+            </div>
+        `;
+
+    } catch (error) {
+        console.error("Erro ao consultar bula:", error);
+
+        const officialUrl =
+            `https://consultas.anvisa.gov.br/#/bulario/q/?numeroRegistro=${encodeURIComponent(registro)}`;
+
+        results.innerHTML = `
+            <div class="medicine-details">
+                <h3>Informações indisponíveis</h3>
+
+                <p>
+                    Não foi possível carregar a bula pela API.
+                    Isso pode acontecer quando o serviço não disponibiliza
+                    essa consulta no plano utilizado.
+                </p>
+
+                <a href="${officialUrl}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Consultar bula diretamente na ANVISA ↗
+                </a>
+
+                <button type="button" class="btn" id="backMedicineResults">
+                    Voltar aos resultados
+                </button>
+            </div>
+        `;
+    }
+}
+
+// Evento de pesquisa
+$("medicineSearchForm")?.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    searchMedicines($("medicineSearch").value);
+});
+
+// Selecionar medicamento encontrado
+$("medicineResults")?.addEventListener("click", function(event) {
+    const detailButton = event.target.closest(".medicine-detail-btn");
+
+    if (detailButton) {
+        showMedicineDetails(detailButton.dataset.registro);
+        return;
+    }
+
+    if (event.target.closest("#backMedicineResults")) {
+        searchMedicines($("medicineSearch").value);
+    }
+});
 /* =========================
    VACINAÇÃO
 ========================= */
@@ -836,15 +1070,192 @@ $("easyBtn").addEventListener("click", function() {
 });
 
 /* =========================
-   LOGIN DEMONSTRATIVO
+   LOGIN E CADASTRO VIVASUS
+   DEMONSTRAÇÃO
 ========================= */
 
+const authModal = $("authModal");
+const authMessage = $("authMessage");
+
+function getCurrentUser() {
+    try {
+        return JSON.parse(sessionStorage.getItem("vivasusUser")) || null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function openAuth() {
+    authModal.classList.add("show");
+    authModal.setAttribute("aria-hidden", "false");
+    authMessage.textContent = "";
+}
+
+function closeAuth() {
+    authModal.classList.remove("show");
+    authModal.setAttribute("aria-hidden", "true");
+}
+
 $("loginBtn").addEventListener("click", function() {
-    info(
-        "Área do paciente",
-        "Esta é uma demonstração de acesso. Um sistema real precisaria de autenticação segura."
-    );
+    if (sessionStorage.getItem("vivasusUser")) {
+        sessionStorage.removeItem("vivasusUser");
+
+        $("loginBtn").textContent = "Entrar";
+
+        renderPatientData();
+        renderPatientRecords();
+
+        info("VIVASUS", "Você saiu da sua conta.");
+    } else {
+        openAuth();
+    }
 });
+
+$("closeAuthBtn").addEventListener("click", closeAuth);
+
+$("showLoginBtn").addEventListener("click", function() {
+    $("loginForm").hidden = false;
+    $("registerForm").hidden = true;
+
+    $("showLoginBtn").classList.add("active");
+    $("showRegisterBtn").classList.remove("active");
+
+    authMessage.textContent = "";
+});
+
+$("showRegisterBtn").addEventListener("click", function() {
+    $("loginForm").hidden = true;
+    $("registerForm").hidden = false;
+
+    $("showRegisterBtn").classList.add("active");
+    $("showLoginBtn").classList.remove("active");
+
+    authMessage.textContent = "";
+});
+
+/* CRIAR CONTA */
+
+$("registerForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const name = $("registerName").value.trim();
+    const email = $("registerEmail").value.trim().toLowerCase();
+    const password = $("registerPassword").value;
+
+    if (!crypto.subtle) {
+        authMessage.textContent =
+            "Abra o projeto em localhost ou HTTPS para utilizar o cadastro demonstrativo.";
+        authMessage.classList.add("error");
+        return;
+    }
+
+    const accounts = JSON.parse(
+        localStorage.getItem("vivasusAccounts") || "[]"
+    );
+
+    if (accounts.some(account => account.email === email)) {
+        authMessage.textContent = "Este e-mail já possui cadastro.";
+        authMessage.classList.add("error");
+        return;
+    }
+
+    const encodedPassword = new TextEncoder().encode(password);
+
+    const hashBuffer = await crypto.subtle.digest(
+        "SHA-256",
+        encodedPassword
+    );
+
+    const passwordHash = Array.from(new Uint8Array(hashBuffer))
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+
+    accounts.push({
+        name: name,
+        email: email,
+        passwordHash: passwordHash
+    });
+
+    localStorage.setItem(
+        "vivasusAccounts",
+        JSON.stringify(accounts)
+    );
+
+    authMessage.classList.remove("error");
+    authMessage.textContent = "Cadastro realizado! Agora entre na sua conta.";
+
+    $("registerForm").reset();
+
+    $("showLoginBtn").click();
+    $("loginEmail").value = email;
+});
+
+/* ENTRAR NA CONTA */
+
+$("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = $("loginEmail").value.trim().toLowerCase();
+    const password = $("loginPassword").value;
+
+    if (!crypto.subtle) {
+        authMessage.textContent =
+            "Abra o projeto em localhost ou HTTPS para utilizar o login demonstrativo.";
+        authMessage.classList.add("error");
+        return;
+    }
+
+    const accounts = JSON.parse(
+        localStorage.getItem("vivasusAccounts") || "[]"
+    );
+
+    const encodedPassword = new TextEncoder().encode(password);
+
+    const hashBuffer = await crypto.subtle.digest(
+        "SHA-256",
+        encodedPassword
+    );
+
+    const passwordHash = Array.from(new Uint8Array(hashBuffer))
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+
+    const account = accounts.find(user =>
+        user.email === email &&
+        user.passwordHash === passwordHash
+    );
+
+    if (!account) {
+        authMessage.textContent = "E-mail ou senha incorretos.";
+        authMessage.classList.add("error");
+        return;
+    }
+
+    sessionStorage.setItem("vivasusUser", JSON.stringify({
+        name: account.name,
+        email: account.email
+    }));
+
+    renderPatientData();
+renderPatientRecords();
+
+    $("loginBtn").textContent = "Sair";
+
+    authMessage.classList.remove("error");
+    authMessage.textContent = "Login realizado com sucesso!";
+
+    setTimeout(() => {
+        closeAuth();
+        $("loginForm").reset();
+        info("Bem-vindo ao VIVASUS", "Olá, " + account.name + "! Você entrou na sua conta.");
+    }, 500);
+});
+
+/* RESTAURAR SESSÃO */
+
+if (sessionStorage.getItem("vivasusUser")) {
+    $("loginBtn").textContent = "Sair";
+}
 
 /* =========================
    ATENDIMENTO DOMICILIAR
@@ -1007,177 +1418,28 @@ function getStatusMessage(status) {
 }
 
 /* =========================
-   PAINEL ADMINISTRATIVO
-========================= */
-
-function renderAdminAppointments() {
-    const appointments = getAppointments();
-    const container = $("adminAppointmentsList");
-
-    if (!appointments.length) {
-        container.innerHTML = "<p>Nenhum agendamento encontrado.</p>";
-        return;
-    }
-
-    container.innerHTML = appointments.map(appointment => `
-        <div class="admin-appointment-item">
-            <p><strong>Paciente:</strong> ${escapeHTML(appointment.name || "Não informado")}</p>
-            <p><strong>Especialidade:</strong> ${escapeHTML(appointment.specialty || "Não informada")}</p>
-            <p><strong>Profissional:</strong> ${escapeHTML(appointment.professional || "Não informado")}</p>
-            <p><strong>Dia:</strong> ${escapeHTML(appointment.day || "Não informado")}</p>
-            <p><strong>Horário:</strong> ${escapeHTML(appointment.time || "Não informado")}</p>
-        </div>
-    `).join("");
-}
-
-function openAdmin() {
-    $("adminModal").classList.add("show");
-    $("adminModal").setAttribute("aria-hidden", "false");
-
-    fillAdminUnits();
-    renderAdminHomeCareRequests();
-    renderAdminDashboard();
-}
-
-function closeAdmin() {
-    $("adminModal").classList.remove("show");
-    $("adminModal").setAttribute("aria-hidden", "true");
-}
-
-function fillAdminUnits() {
-    $("adminUnit").innerHTML = units.map(unit => `
-        <option value="${unit.id}">${escapeHTML(unit.name)}</option>
-    `).join("");
-}
-
-$("adminBtn").addEventListener("click", openAdmin);
-
-/* SALVAR ALTERAÇÕES DE UNIDADES E ESTOQUE */
-
-$("saveAdmin").addEventListener("click", function() {
-    const unitId = Number($("adminUnit").value);
-    const newLot = $("adminLot").value;
-    const stockValue = $("adminStock").value;
-
-    const unit = units.find(item => item.id === unitId);
-
-    if (!unit) {
-        $("adminMsg").textContent = "Selecione uma unidade.";
-        return;
-    }
-
-    if (stockValue !== "") {
-        const quantity = Number(stockValue);
-
-        if (!Number.isInteger(quantity) || quantity < 0) {
-            $("adminMsg").textContent = "Informe uma quantidade válida.";
-            return;
-        }
-
-        const medicine = medicines.find(item => item.unit === unit.name);
-
-        if (medicine) {
-            medicine.quantity = quantity;
-        }
-    }
-
-    unit.lotacao = newLot;
-
-    renderUnits();
-
-    $("adminMsg").textContent =
-        "Alterações demonstrativas salvas.";
-});
-
-/* LISTAR SOLICITAÇÕES NO PAINEL ADMIN */
-
-function renderAdminHomeCareRequests() {
-    const container = $("adminHomeCareList");
-    if (!container) return;
-
-    const requests = getHomeCareRequests();
-
-    if (requests.length === 0) {
-        container.innerHTML =
-            "<p>Nenhuma solicitação cadastrada neste navegador.</p>";
-        return;
-    }
-
-    container.innerHTML = requests.map(request => `
-        <div class="admin-request">
-            <p><strong>Protocolo:</strong> ${escapeHTML(request.protocol)}</p>
-            <p><strong>Paciente:</strong> ${escapeHTML(request.name)}</p>
-            <p><strong>Endereço:</strong> ${escapeHTML(request.address)}, ${escapeHTML(request.number || "Número não informado")}${request.complement ? " — " + escapeHTML(request.complement) : ""}</p>
-            <p><strong>Telefone:</strong> ${escapeHTML(request.phone)}</p>
-            <p><strong>Motivo:</strong> ${escapeHTML(request.reason)}</p>
-            <p><strong>Solicitado em:</strong> ${formatDate(request.createdAt)}</p>
-
-            <label>Atualizar status:</label>
-
-            <select class="home-care-status-select"
-                    data-protocol="${escapeHTML(request.protocol)}">
-                <option value="Solicitado" ${request.status === "Solicitado" ? "selected" : ""}>Solicitado</option>
-                <option value="Em análise" ${request.status === "Em análise" ? "selected" : ""}>Em análise</option>
-                <option value="Aprovado" ${request.status === "Aprovado" ? "selected" : ""}>Aprovado</option>
-                <option value="Concluído" ${request.status === "Concluído" ? "selected" : ""}>Concluído</option>
-            </select>
-
-            <button type="button"
-                    class="btn save-home-care-status"
-                    data-protocol="${escapeHTML(request.protocol)}">
-                Salvar status
-            </button>
-        </div>
-    `).join("");
-}
-
-/* SALVAR NOVO STATUS */
-
-$("adminHomeCareList").addEventListener("click", function(event) {
-    const button = event.target.closest(".save-home-care-status");
-    if (!button) return;
-
-    const protocol = button.dataset.protocol;
-
-    const select = Array.from(
-        document.querySelectorAll(".home-care-status-select")
-    ).find(item => item.dataset.protocol === protocol);
-
-    if (!select) return;
-
-    const requests = getHomeCareRequests();
-
-    const request = requests.find(item => item.protocol === protocol);
-
-    if (!request) {
-        $("adminMsg").textContent = "Solicitação não encontrada.";
-        return;
-    }
-
-    request.status = select.value;
-    request.updatedAt = new Date().toISOString();
-
-    if (saveHomeCareRequests(requests)) {
-        renderAdminHomeCareRequests();
-
-        $("adminMsg").textContent =
-            `Status da solicitação ${protocol} atualizado.`;
-    } else {
-        $("adminMsg").textContent =
-            "Não foi possível salvar a atualização.";
-    }
-});
-
-/* =========================
    MEU SUS - DADOS DO PACIENTE
 ========================= */
 
 const PATIENT_STORAGE_KEY = "vivasus_patient_data";
 const RECORDS_STORAGE_KEY = "vivasus_patient_records";
 
+function getPatientStorageKey() {
+    const user = getCurrentUser();
+    return user ? "vivasus_patient_" + encodeURIComponent(user.email) : null;
+}
+
+function getRecordsStorageKey() {
+    const user = getCurrentUser();
+    return user ? "vivasus_records_" + encodeURIComponent(user.email) : null;
+}
+
 function getPatientData() {
     try {
-        return JSON.parse(localStorage.getItem(PATIENT_STORAGE_KEY)) || null;
+        const key = getPatientStorageKey();
+        if (!key) return null;
+
+        return JSON.parse(localStorage.getItem(key)) || null;
     } catch (error) {
         return null;
     }
@@ -1185,7 +1447,10 @@ function getPatientData() {
 
 function savePatientData(data) {
     try {
-        localStorage.setItem(PATIENT_STORAGE_KEY, JSON.stringify(data));
+        const key = getPatientStorageKey();
+        if (!key) return false;
+
+        localStorage.setItem(key, JSON.stringify(data));
         return true;
     } catch (error) {
         return false;
@@ -1194,7 +1459,10 @@ function savePatientData(data) {
 
 function getPatientRecords() {
     try {
-        return JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY)) || [];
+        const key = getRecordsStorageKey();
+        if (!key) return [];
+
+        return JSON.parse(localStorage.getItem(key)) || [];
     } catch (error) {
         return [];
     }
@@ -1202,7 +1470,10 @@ function getPatientRecords() {
 
 function savePatientRecords(records) {
     try {
-        localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records));
+        const key = getRecordsStorageKey();
+        if (!key) return false;
+
+        localStorage.setItem(key, JSON.stringify(records));
         return true;
     } catch (error) {
         return false;
@@ -1222,48 +1493,50 @@ function getInitials(name) {
 }
 
 function renderPatientData() {
+    const user = getCurrentUser();
     const patient = getPatientData();
 
-    if (!patient) {
-        $("patientDisplayName").textContent = "Nome do paciente";
+    if (!user) {
+        $("patientDisplayName").textContent = "Faça login";
         $("patientInitials").textContent = "?";
         $("patientCardNumber").textContent = "Não informado";
+
+        $("patientFullName").value = "";
+        $("patientBirth").value = "";
+        $("patientPhone").value = "";
+        $("patientCard").value = "";
         return;
     }
 
-    $("patientDisplayName").textContent = patient.name;
-    $("patientInitials").textContent = getInitials(patient.name);
+    $("patientDisplayName").textContent = user.name;
+    $("patientInitials").textContent = getInitials(user.name);
 
     $("patientCardNumber").textContent =
-        patient.card || "Não informado";
+        patient?.card || "Não informado";
 
-    $("patientFullName").value = patient.name || "";
-    $("patientBirth").value = patient.birth || "";
-    $("patientPhone").value = patient.phone || "";
-    $("patientCard").value = patient.card || "";
+    $("patientFullName").value = user.name;
+    $("patientBirth").value = patient?.birth || "";
+    $("patientPhone").value = patient?.phone || "";
+    $("patientCard").value = patient?.card || "";
 }
-
 /* SALVAR CADASTRO */
 
 $("patientDataForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const name = $("patientFullName").value.trim();
-    const birth = $("patientBirth").value;
-    const phone = $("patientPhone").value.trim();
-    const card = $("patientCard").value.trim();
+    const user = getCurrentUser();
 
-    if (!name) {
+    if (!user) {
         $("patientDataMessage").textContent =
-            "Informe o nome do paciente.";
+            "Entre na sua conta para salvar seus dados.";
         return;
     }
 
     const patient = {
-        name,
-        birth,
-        phone,
-        card
+        name: user.name,
+        birth: $("patientBirth").value,
+        phone: $("patientPhone").value.trim(),
+        card: $("patientCard").value.trim()
     };
 
     if (!savePatientData(patient)) {
@@ -1275,7 +1548,7 @@ $("patientDataForm").addEventListener("submit", function(event) {
     renderPatientData();
 
     $("patientDataMessage").textContent =
-        "Seus dados foram salvos com sucesso neste navegador!";
+        "Seus dados foram salvos com sucesso!";
 });
 
 /* CONSULTAR DADOS DO PACIENTE */
@@ -1821,6 +2094,7 @@ function closeVideos() {
 }
 
 $("openVideosBtn").addEventListener("click", openVideos);
+console.log("Botão de vídeos conectado!");
 
 $("closeVideosBtn").addEventListener("click", closeVideos);
 
@@ -1850,7 +2124,6 @@ function initializeVivaSUS() {
     fillProfessionalSelect();
     renderCaregivers();
     fillAdminUnits();
-    renderAdminHomeCareRequests();
     initializePatientArea();
 
     console.log("VivaSUS carregado com sucesso!");
@@ -1960,8 +2233,6 @@ $("patientDataMessage").textContent = "";
             $("homeCareMessage").textContent = "";
             $("trackHomeCareForm").reset();
             $("trackingResult").innerHTML = "";
-
-            renderAdminHomeCareRequests();
 
             $("deleteDataMessage").textContent =
                 "Seus dados demonstrativos foram excluídos deste navegador.";

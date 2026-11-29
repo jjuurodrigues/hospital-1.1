@@ -1373,3 +1373,149 @@ body.easy-mode textarea {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================
+   PESQUISA DE MEDICAMENTOS
+========================= */
+
+.medicine-modal-box {
+    max-width: 650px;
+    width: 95%;
+}
+
+#medicineSearchForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+#medicineSearch {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.medicine-results-list {
+    display: grid;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.medicine-result-card,
+.medicine-info-item {
+    padding: 16px;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.medicine-result-card h3,
+.medicine-details h3 {
+    color: #167d58;
+    margin-bottom: 12px;
+}
+
+.medicine-result-card p,
+.medicine-info-item p {
+    line-height: 1.6;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.medicine-detail-btn {
+    margin-top: 12px;
+}
+
+.medicine-details {
+    margin-top: 20px;
+}
+
+.medicine-info-item h4 {
+    color: #167d58;
+    margin-bottom: 8px;
+}
+
+.medicine-source {
+    font-size: 13px;
+    color: #666;
+    margin: 15px 0;
+}
+
+.medicine-details a {
+    display: inline-block;
+    color: #167d58;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+#medicineResults {
+    overflow-wrap: anywhere;
+}
+/* =========================
+   LOGIN E CADASTRO
+========================= */
+
+.auth-modal-box {
+    width: min(450px, 100%);
+    border-top: 5px solid var(--primary);
+}
+
+.auth-modal-box h2 {
+    color: var(--primary-dark);
+}
+
+.auth-description {
+    margin-bottom: 20px;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.auth-tabs button {
+    flex: 1;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #f3f8f9;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.auth-tabs button.active {
+    background: var(--primary);
+    color: white;
+}
+
+.auth-form {
+    display: grid;
+    gap: 12px;
+}
+
+.auth-form label {
+    font-weight: bold;
+    color: var(--text);
+}
+
+.auth-form button {
+    margin-top: 8px;
+}
+
+.auth-form[hidden] {
+    display: none;
+}
+
+.auth-message {
+    margin-top: 15px;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.auth-message.error {
+    color: #bd5145;
+}

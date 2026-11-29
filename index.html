@@ -89,11 +89,20 @@
 
     <div class="feature-grid">
         <article>
-            <span>🩹</span>
-            <h3>Primeiros socorros</h3>
-            <p>Orientações simples e educativas para situações comuns.</p>
-            <button type="button" id="openFirstAidBtn">Ver orientações</button>
-        </article>
+    <span>🩹</span>
+    <h3>Primeiros socorros</h3>
+    <p>Consulte orientações educativas sobre primeiros socorros.</p>
+    <button type="button" id="openFirstAidBtn">
+        Consultar orientações
+    </button>
+</article>
+
+        <article>
+    <span>💊</span>
+    <h3>Pesquisar medicamentos</h3>
+    <p>Pesquise um medicamento e descubra suas indicações, informações e cuidados importantes.</p>
+    <button type="button" onclick="showMedicines()">Pesquisar medicamento</button>
+</article>
 
         <article>
             <span>🎥</span>
@@ -466,15 +475,6 @@
 </form>
 </section>
 
-<section class="admin-section">
-    <div>
-        <span class="tag">ÁREA ADMINISTRATIVA</span>
-        <h2>Administrador</h2>
-        <p>Atualize informações e acompanhe solicitações demonstrativas.</p>
-    </div>
-
-    <button class="btn" id="adminBtn" type="button">Abrir painel</button>
-</section>
 
 <section class="feedback section">
     <div class="section-head center">
@@ -665,50 +665,122 @@
     </div>
 </div>
 
-<!-- MODAL ADMINISTRADOR -->
-<div id="adminModal" class="modal" aria-hidden="true">
-    <div class="modal-box admin" role="dialog" aria-modal="true">
-        <button class="close" type="button" onclick="closeAdmin()" aria-label="Fechar">×</button>
-        <span class="tag">ADMINISTRADOR</span>
-        <h2>Painel de controle</h2>
-        <div class="admin-dashboard">
-    <div class="admin-stat">
-        <span>Agendamentos</span>
-        <strong id="adminAppointmentsCount">0</strong>
-    </div>
-    
+<!-- LOGIN E CADASTRO -->
+<div class="modal" id="authModal" aria-hidden="true">
+    <div class="modal-box auth-modal-box">
 
-    <div class="admin-stat">
-        <span>Solicitações domiciliares</span>
-        <strong id="adminHomeCareCount">0</strong>
-    </div>
+        <button class="close" id="closeAuthBtn" type="button">&times;</button>
 
-    <div class="admin-stat">
-        <span>Cadastros de cuidadores</span>
-        <strong id="adminCaregiversCount">0</strong>
+        <span class="tag">VIVASUS</span>
+        <h2>Bem-vindo!</h2>
+        <p class="auth-description">
+            Entre na sua conta ou faça seu cadastro.
+        </p>
+
+        <div class="auth-tabs">
+            <button type="button" id="showLoginBtn" class="active">
+                Entrar
+            </button>
+
+            <button type="button" id="showRegisterBtn">
+                Criar conta
+            </button>
+        </div>
+
+        <!-- FORMULÁRIO DE LOGIN -->
+        <form id="loginForm" class="auth-form">
+
+            <label for="loginEmail">E-mail</label>
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Digite seu e-mail"
+                required
+            >
+
+            <label for="loginPassword">Senha</label>
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Digite sua senha"
+                required
+            >
+
+            <button type="submit" class="btn">
+                Entrar na conta
+            </button>
+
+        </form>
+
+        <!-- FORMULÁRIO DE CADASTRO -->
+        <form id="registerForm" class="auth-form" hidden>
+
+            <label for="registerName">Nome completo</label>
+            <input
+                type="text"
+                id="registerName"
+                placeholder="Digite seu nome"
+                required
+            >
+
+            <label for="registerEmail">E-mail</label>
+            <input
+                type="email"
+                id="registerEmail"
+                placeholder="Digite seu e-mail"
+                required
+            >
+
+            <label for="registerPassword">Senha</label>
+            <input
+                type="password"
+                id="registerPassword"
+                placeholder="Crie uma senha"
+                minlength="6"
+                required
+            >
+
+            <button type="submit" class="btn">
+                Criar minha conta
+            </button>
+
+        </form>
+
+        <p id="authMessage" class="auth-message"></p>
+
+        <p class="security">
+            Acesso demonstrativo do projeto VIVASUS.
+            Não utilize senhas reais.
+        </p>
+
     </div>
 </div>
 
-        <label for="adminUnit">Unidade</label>
-        <select id="adminUnit"></select>
+<!-- MODAL DE MEDICAMENTOS -->
+<div id="medicinesModal" class="modal" aria-hidden="true">
+    <div class="modal-box">
+        <button class="close" type="button"
+            onclick="document.getElementById('medicinesModal').classList.remove('show')">
+            ×
+        </button>
 
-        <label for="adminLot">Nova lotação</label>
-        <select id="adminLot">
-            <option value="baixa">🟢 Baixa</option>
-            <option value="media">🟡 Média</option>
-            <option value="alta">🔴 Alta</option>
-        </select>
+        <span class="tag">VIVASUS</span>
+        <h2>Pesquisar medicamentos</h2>
 
-        <label for="adminStock">Estoque de medicamentos</label>
-        <input id="adminStock" type="number" min="0" placeholder="Quantidade">
+        <form id="medicineSearchForm">
+            <label for="medicineSearch">Nome do medicamento</label>
+            <input
+                type="text"
+                id="medicineSearch"
+                placeholder="Digite o nome do medicamento"
+                required
+            >
+            <button type="submit" class="btn">
+                Pesquisar
+            </button>
+        </form>
 
-        <button id="saveAdmin" class="btn" type="button">Salvar alterações</button>
-        <p id="adminMsg"></p>
-
-        <hr>
-        <h3>Solicitações de atendimento domiciliar</h3>
-        <p>Atualize o andamento das solicitações demonstrativas.</p>
-        <div id="adminHomeCareList"></div>
+        <div id="medicineResults"></div>
     </div>
 </div>
 
