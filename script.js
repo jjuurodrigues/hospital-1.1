@@ -808,6 +808,22 @@ ${person.experience}`
     );
 }
 
+/* ABRIR E FECHAR CADASTRO DE CUIDADOR */
+
+const openCareRegisterBtn = $("openCareRegisterBtn");
+const caregiverRegisterForm = $("caregiverRegisterForm");
+
+if (openCareRegisterBtn && caregiverRegisterForm) {
+    openCareRegisterBtn.addEventListener("click", () => {
+        caregiverRegisterForm.hidden = !caregiverRegisterForm.hidden;
+
+        openCareRegisterBtn.textContent =
+            caregiverRegisterForm.hidden
+                ? "Quero me cadastrar"
+                : "Fechar cadastro";
+    });
+}
+
 /* =========================
    MODO DE ACESSIBILIDADE
 ========================= */
@@ -874,15 +890,17 @@ $("homeCareForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
     const name = $("homeCareName").value.trim();
-    const address = $("homeCareAddress").value.trim();
-    const phone = $("homeCarePhone").value.trim();
-    const reason = $("homeCareReason").value.trim();
+const address = $("homeCareAddress").value.trim();
+const number = $("homeCareNumber").value.trim();
+const complement = $("homeCareComplement").value.trim();
+const phone = $("homeCarePhone").value.trim();
+const reason = $("homeCareReason").value.trim();
 
-    if (!name || !address || !phone || !reason) {
-        $("homeCareMessage").textContent =
-            "Preencha todos os campos para continuar.";
-        return;
-    }
+    if (!name || !address || !number || !phone || !reason) {
+    $("homeCareMessage").textContent =
+        "Preencha todos os campos para continuar.";
+    return;
+}
 
     const requests = getHomeCareRequests();
 
@@ -894,16 +912,18 @@ $("homeCareForm").addEventListener("submit", function(event) {
 
     const now = new Date().toISOString();
 
-    const newRequest = {
-        protocol,
-        name,
-        address,
-        phone,
-        reason,
-        status: "Solicitado",
-        createdAt: now,
-        updatedAt: now
-    };
+   const newRequest = {
+    protocol,
+    name,
+    address,
+    number,
+    complement,
+    phone,
+    reason,
+    status: "Solicitado",
+    createdAt: now,
+    updatedAt: now
+};
 
     requests.push(newRequest);
 
@@ -990,12 +1010,33 @@ function getStatusMessage(status) {
    PAINEL ADMINISTRATIVO
 ========================= */
 
+function renderAdminAppointments() {
+    const appointments = getAppointments();
+    const container = $("adminAppointmentsList");
+
+    if (!appointments.length) {
+        container.innerHTML = "<p>Nenhum agendamento encontrado.</p>";
+        return;
+    }
+
+    container.innerHTML = appointments.map(appointment => `
+        <div class="admin-appointment-item">
+            <p><strong>Paciente:</strong> ${escapeHTML(appointment.name || "Não informado")}</p>
+            <p><strong>Especialidade:</strong> ${escapeHTML(appointment.specialty || "Não informada")}</p>
+            <p><strong>Profissional:</strong> ${escapeHTML(appointment.professional || "Não informado")}</p>
+            <p><strong>Dia:</strong> ${escapeHTML(appointment.day || "Não informado")}</p>
+            <p><strong>Horário:</strong> ${escapeHTML(appointment.time || "Não informado")}</p>
+        </div>
+    `).join("");
+}
+
 function openAdmin() {
     $("adminModal").classList.add("show");
     $("adminModal").setAttribute("aria-hidden", "false");
 
     fillAdminUnits();
     renderAdminHomeCareRequests();
+    renderAdminDashboard();
 }
 
 function closeAdmin() {
@@ -1066,7 +1107,7 @@ function renderAdminHomeCareRequests() {
         <div class="admin-request">
             <p><strong>Protocolo:</strong> ${escapeHTML(request.protocol)}</p>
             <p><strong>Paciente:</strong> ${escapeHTML(request.name)}</p>
-            <p><strong>Endereço:</strong> ${escapeHTML(request.address)}</p>
+            <p><strong>Endereço:</strong> ${escapeHTML(request.address)}, ${escapeHTML(request.number || "Número não informado")}${request.complement ? " — " + escapeHTML(request.complement) : ""}</p>
             <p><strong>Telefone:</strong> ${escapeHTML(request.phone)}</p>
             <p><strong>Motivo:</strong> ${escapeHTML(request.reason)}</p>
             <p><strong>Solicitado em:</strong> ${formatDate(request.createdAt)}</p>
@@ -1816,3 +1857,215 @@ function initializeVivaSUS() {
 }
 
 initializeVivaSUS();
+/* =========================
+   AVISO DE PRIVACIDADE - LGPD
+========================= */
+
+const privacyNotice = document.getElementById("privacyNotice");
+const closePrivacyNoticeBtn = document.getElementById("closePrivacyNoticeBtn");
+
+function openPrivacyNotice() {
+    if (!privacyNotice) return;
+
+    privacyNotice.classList.add("show");
+    privacyNotice.setAttribute("aria-hidden", "false");
+}
+
+function closePrivacyNotice() {
+    if (!privacyNotice) return;
+
+    privacyNotice.classList.remove("show");
+    privacyNotice.setAttribute("aria-hidden", "true");
+}
+
+if (!localStorage.getItem("vivasus_privacy_notice_seen")) {
+    openPrivacyNotice();
+}
+
+if (closePrivacyNoticeBtn) {
+    closePrivacyNoticeBtn.addEventListener("click", () => {
+        localStorage.setItem("vivasus_privacy_notice_seen", "true");
+        closePrivacyNotice();
+    });
+}
+/* =========================
+   POLÍTICA DE PRIVACIDADE
+========================= */
+
+const privacyPolicyModal = document.getElementById("privacyPolicyModal");
+const privacyPolicyBtn = document.getElementById("privacyPolicyBtn");
+const closePrivacyPolicyBtn = document.getElementById("closePrivacyPolicyBtn");
+
+if (privacyPolicyBtn) {
+    privacyPolicyBtn.addEventListener("click", () => {
+        if (privacyPolicyModal) {
+            privacyPolicyModal.classList.add("show");
+            privacyPolicyModal.setAttribute("aria-hidden", "false");
+        }
+    });
+}
+
+if (closePrivacyPolicyBtn) {
+    closePrivacyPolicyBtn.addEventListener("click", () => {
+        if (privacyPolicyModal) {
+            privacyPolicyModal.classList.remove("show");
+            privacyPolicyModal.setAttribute("aria-hidden", "true");
+        }
+    });
+}
+/* =========================
+   EXCLUSÃO DE DADOS - LGPD
+========================= */
+
+const deleteMyDataBtn = document.getElementById("deleteMyDataBtn");
+
+if (deleteMyDataBtn) {
+    deleteMyDataBtn.addEventListener("click", () => {
+
+        const confirmation = confirm(
+            "Tem certeza de que deseja excluir seus dados demonstrativos deste navegador?\n\nSerão apagados:\n- Dados do paciente\n- Documentos e registros\n- Agendamentos\n- Solicitações domiciliares"
+        );
+
+        if (!confirmation) return;
+
+        try {
+            localStorage.removeItem("vivasus_patient_data");
+            localStorage.removeItem("vivasus_patient_records");
+            localStorage.removeItem("vivasus_appointments");
+            localStorage.removeItem("vivasus_home_care_requests");
+            localStorage.removeItem("vivasus_caregiver_applications");
+            // Limpa o formulário e a mensagem dos cuidadores
+$("caregiverRegisterForm").reset();
+$("caregiverRegisterMessage").textContent = "";
+$("caregiverRegisterForm").hidden = true;
+$("openCareRegisterBtn").textContent = "Quero me cadastrar";
+
+            // Atualiza a área do paciente
+$("patientDataForm").reset();
+$("patientDisplayName").textContent = "Nome do paciente";
+$("patientInitials").textContent = "?";
+$("patientCardNumber").textContent = "Não informado";
+$("patientDataMessage").textContent = "";
+
+            $("patientDataMessage").textContent = "";
+            renderPatientRecords();
+
+            // Atualiza agendamentos
+            $("appointmentForm").reset();
+            $("appointmentMsg").textContent = "";
+            fillProfessionalSelect();
+
+            // Atualiza solicitações domiciliares
+            $("homeCareForm").reset();
+            $("homeCareMessage").textContent = "";
+            $("trackHomeCareForm").reset();
+            $("trackingResult").innerHTML = "";
+
+            renderAdminHomeCareRequests();
+
+            $("deleteDataMessage").textContent =
+                "Seus dados demonstrativos foram excluídos deste navegador.";
+
+        } catch (error) {
+            console.error("Erro ao excluir dados:", error);
+
+            $("deleteDataMessage").textContent =
+                "Não foi possível excluir os dados. Tente novamente.";
+        }
+    });
+}
+/* =========================
+   BOTÃO DE PRIVACIDADE DO RODAPÉ
+========================= */
+
+const footerPrivacyBtn = document.getElementById("footerPrivacyBtn");
+
+if (footerPrivacyBtn) {
+    footerPrivacyBtn.addEventListener("click", () => {
+        if (privacyPolicyModal) {
+            privacyPolicyModal.classList.add("show");
+            privacyPolicyModal.setAttribute("aria-hidden", "false");
+        }
+    });
+}
+/* =========================
+   API VIACEP - VIVASUS
+========================= */
+
+const homeCareCep = document.getElementById("homeCareCep");
+
+if (homeCareCep) {
+    homeCareCep.addEventListener("blur", async () => {
+
+        const cep = homeCareCep.value.replace(/\D/g, "");
+
+        if (cep.length !== 8) return;
+
+        try {
+            const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+
+            if (!response.ok) {
+                throw new Error("Erro ao consultar o CEP.");
+            }
+
+            const data = await response.json();
+
+            if (data.erro) {
+                alert("CEP não encontrado. Confira o número digitado.");
+                return;
+            }
+
+            const endereco = [
+                data.logradouro,
+                data.bairro,
+                data.localidade,
+                data.uf
+            ].filter(Boolean).join(", ");
+
+            document.getElementById("homeCareAddress").value = endereco;
+
+        } catch (error) {
+            console.error("Erro na API ViaCEP:", error);
+            alert("Não foi possível consultar o CEP. Tente novamente.");
+        }
+    });
+}
+/* ENVIO DO CADASTRO DE CUIDADOR */
+
+if (caregiverRegisterForm) {
+    caregiverRegisterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const application = {
+            name: $("caregiverName").value.trim(),
+            specialty: $("caregiverSpecialty").value,
+            experience: $("caregiverExperience").value.trim(),
+            contact: $("caregiverContact").value.trim(),
+            availability: $("caregiverAvailability").value.trim(),
+            description: $("caregiverDescription").value.trim(),
+            status: "Pendente de análise"
+        };
+
+        try {
+            const saved = JSON.parse(
+                localStorage.getItem("vivasus_caregiver_applications") || "[]"
+            );
+
+            saved.push(application);
+
+            localStorage.setItem(
+                "vivasus_caregiver_applications",
+                JSON.stringify(saved)
+            );
+
+            $("caregiverRegisterMessage").textContent =
+                "Cadastro enviado para análise! (Demonstração)";
+
+            caregiverRegisterForm.reset();
+
+        } catch (error) {
+            $("caregiverRegisterMessage").textContent =
+                "Não foi possível salvar o cadastro neste navegador.";
+        }
+    });
+}

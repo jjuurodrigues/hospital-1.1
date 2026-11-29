@@ -131,6 +131,7 @@
 
     <div id="units" class="units"></div>
 
+
     <div class="home-care" id="atendimentoDomiciliar">
         <div>
             <span class="tag">EM CASA</span>
@@ -139,11 +140,34 @@
         </div>
 
         <form id="homeCareForm" class="home-care-form">
+            <div class="security">
+    🔒 <b>Aviso de privacidade:</b>
+    As informações preenchidas neste formulário são armazenadas
+    localmente neste navegador para fins demonstrativos.
+    Este é um protótipo acadêmico. Utilize apenas dados fictícios,
+    nunca endereços, telefones ou informações reais de saúde.
+</div>
             <label for="homeCareName">Nome do paciente</label>
             <input id="homeCareName" type="text" maxlength="100" required placeholder="Nome completo">
 
-            <label for="homeCareAddress">Endereço da visita</label>
-            <input id="homeCareAddress" type="text" maxlength="200" required placeholder="Rua, número, bairro e cidade">
+            <label for="homeCareCep">CEP</label>
+<input
+    id="homeCareCep"
+    type="text"
+    inputmode="numeric"
+    maxlength="9"
+    required
+    placeholder="00000-000"
+>
+
+            <label for="homeCareAddress">Rua e bairro</label>
+<input id="homeCareAddress" type="text" maxlength="200" required placeholder="Preenchido automaticamente pelo CEP">
+
+<label for="homeCareNumber">Número</label>
+<input id="homeCareNumber" type="text" maxlength="10" required placeholder="Número da residência">
+
+<label for="homeCareComplement">Complemento (opcional)</label>
+<input id="homeCareComplement" type="text" maxlength="100" placeholder="Apartamento, casa, bloco...">
 
             <label for="homeCarePhone">Telefone para contato</label>
             <input id="homeCarePhone" type="tel" maxlength="20" required placeholder="(00) 00000-0000">
@@ -175,6 +199,14 @@
     </div>
 
     <form id="appointmentForm" class="appointment">
+
+        <div class="security">
+    🔒 <b>Aviso de privacidade:</b>
+    As informações preenchidas neste formulário são armazenadas
+    localmente neste navegador para fins demonstrativos.
+    Este é um protótipo acadêmico. Utilize apenas dados fictícios,
+    nunca informações pessoais ou de saúde reais.
+</div>
 
         <label for="patient">Nome do paciente</label>
         <input id="patient" type="text" maxlength="100" required placeholder="Nome completo">
@@ -297,9 +329,18 @@
         </div>
     </div>
 
-    <div class="patient-registration">
-        <h3>📝 Meus dados</h3>
-        <p>Preencha seus dados para personalizar sua área do paciente.</p>
+<div class="patient-registration">
+    <h3>📝 Meus dados</h3>
+
+    <p>Preencha seus dados para personalizar sua área do paciente.</p>
+
+    <div class="security">
+        🔒 <b>Aviso de privacidade:</b>
+        As informações preenchidas aqui são armazenadas somente
+        no armazenamento local deste navegador (localStorage).
+        Este é um protótipo acadêmico. Utilize exclusivamente
+        dados fictícios, nunca informações pessoais ou de saúde reais.
+    </div>
 
         <form id="patientDataForm">
             <label for="patientFullName">Nome completo</label>
@@ -320,14 +361,37 @@
     </div>
 
     <div class="patient-records">
-        <h3>📁 Meus documentos e informações</h3>
-        <p>Adicione informações demonstrativas para consultar depois.</p>
-        <div id="patientRecordsList"></div>
+    <h3>📁 Meus documentos e informações</h3>
+    <p>Adicione informações demonstrativas para consultar depois.</p>
+
+    <div class="security">
+        🔒 <b>Aviso de privacidade:</b>
+        Os registros adicionados são armazenados localmente
+        neste navegador para fins demonstrativos.
+        Este é um protótipo acadêmico. Utilize apenas
+        informações fictícias, nunca exames, receitas ou laudos reais.
     </div>
+
+    <div id="patientRecordsList"></div>
+</div>
 
     <div class="security">
         🔒 <b>Protótipo acadêmico:</b> informações demonstrativas salvas somente neste navegador.
     </div>
+    <div class="privacy-management">
+    <h3>🔐 Privacidade e dados pessoais</h3>
+
+    <p>
+        Você pode solicitar a exclusão das informações demonstrativas
+        armazenadas neste navegador.
+    </p>
+
+    <button type="button" id="deleteMyDataBtn" class="btn">
+        Excluir meus dados
+    </button>
+
+    <p id="deleteDataMessage" aria-live="polite"></p>
+</div>
 </section>
 
 <section id="cuidadores" class="section">
@@ -338,6 +402,68 @@
     </div>
 
     <div class="care-grid" id="caregivers"></div>
+    <div class="care-registration">
+    <h3>É cuidador? Faça parte do VivaSUS!</h3>
+    <p>Cadastre suas informações profissionais e apresente seus serviços.</p>
+
+    <button type="button" class="btn" id="openCareRegisterBtn">
+        Quero me cadastrar
+    </button>
+</div>
+<form id="caregiverRegisterForm" class="care-registration-form" hidden>
+
+    <h3>Cadastro de cuidador</h3>
+
+    <div class="security">
+    🔒 <strong>Privacidade e proteção de dados — LGPD</strong>
+
+    <p>
+        As informações fornecidas serão utilizadas exclusivamente
+        para demonstrar o cadastro de cuidadores no VivaSUS.
+        Os dados ficam armazenados localmente neste navegador
+        e não são enviados para um servidor.
+        Utilize somente informações fictícias.
+    </p>
+
+    <label for="caregiverPrivacyConsent">
+        <input
+            type="checkbox"
+            id="caregiverPrivacyConsent"
+            required
+        >
+        Li e estou ciente de como meus dados serão utilizados.
+    </label>
+</div>
+
+    <label for="caregiverName">Nome completo</label>
+    <input id="caregiverName" type="text" maxlength="100" required placeholder="Nome completo">
+
+    <label for="caregiverSpecialty">Área de atuação</label>
+    <select id="caregiverSpecialty" required>
+        <option value="">Selecione</option>
+        <option>Cuidador de idosos</option>
+        <option>Cuidador de pessoas com deficiência</option>
+        <option>Cuidador infantil</option>
+        <option>Outro</option>
+    </select>
+
+    <label for="caregiverExperience">Experiência profissional</label>
+    <input id="caregiverExperience" type="text" maxlength="100" required placeholder="Ex.: 2 anos de experiência">
+
+    <label for="caregiverContact">Contato demonstrativo</label>
+    <input id="caregiverContact" type="text" maxlength="50" required placeholder="Contato fictício">
+
+    <label for="caregiverAvailability">Disponibilidade</label>
+    <input id="caregiverAvailability" type="text" maxlength="100" required placeholder="Ex.: Segunda a sexta">
+
+    <label for="caregiverDescription">Apresentação profissional</label>
+    <textarea id="caregiverDescription" rows="4" maxlength="500" required placeholder="Conte um pouco sobre sua atuação"></textarea>
+
+    <button type="submit" class="btn">Enviar cadastro</button>
+
+    <p id="caregiverRegisterMessage" aria-live="polite"></p>
+
+</form>
 </section>
 
 <section class="admin-section">
@@ -376,9 +502,112 @@
 
 <footer>
     <div class="logo"><span>✚</span> VivaSUS</div>
+
     <p>Projeto acadêmico de TCC • Plataforma de acesso aos serviços de saúde</p>
+
     <small>Protótipo demonstrativo. Não substitui os canais oficiais de atendimento.</small>
+
+    <div class="footer-privacy">
+        <button type="button" id="footerPrivacyBtn">
+            Política de Privacidade
+        </button>
+    </div>
 </footer>
+
+<!-- AVISO DE PRIVACIDADE - LGPD -->
+<div id="privacyNotice" class="modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+
+        <span class="tag">PRIVACIDADE E PROTEÇÃO DE DADOS</span>
+
+        <h2 id="privacyTitle">Sua privacidade importa!</h2>
+
+        <p>
+            O VivaSUS é um projeto acadêmico demonstrativo que apresenta
+            funcionalidades relacionadas aos serviços de saúde.
+        </p>
+
+        <p>
+            Algumas informações preenchidas nos formulários são armazenadas
+            localmente no navegador para permitir a demonstração das funcionalidades.
+        </p>
+
+        <p>
+            Não informe dados pessoais ou informações reais de saúde.
+            Utilize apenas dados fictícios durante os testes.
+        </p>
+
+        <p>
+            Você pode consultar nossa política de privacidade para entender
+            como o protótipo utiliza essas informações.
+        </p>
+
+        <button type="button" id="privacyPolicyBtn" class="btn">
+            Ler política de privacidade
+        </button>
+
+        <button type="button" id="closePrivacyNoticeBtn" class="btn">
+            Fechar aviso
+        </button>
+
+    </div>
+</div>
+
+<!-- FIM DO AVISO DE PRIVACIDADE -->
+
+<!-- POLÍTICA DE PRIVACIDADE - LGPD -->
+<div id="privacyPolicyModal" class="modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="privacyPolicyTitle">
+
+        <span class="tag">VIVASUS | LGPD</span>
+
+        <h2 id="privacyPolicyTitle">Política de Privacidade</h2>
+
+        <p><strong>1. Sobre o VivaSUS</strong></p>
+        <p>
+            O VivaSUS é um projeto acadêmico demonstrativo,
+            desenvolvido com o objetivo de apresentar funcionalidades
+            relacionadas aos serviços de saúde.
+        </p>
+
+        <p><strong>2. Informações utilizadas</strong></p>
+        <p>
+            O protótipo pode solicitar informações fictícias em
+            formulários de cadastro, consultas e solicitações de atendimento.
+        </p>
+
+        <p><strong>3. Armazenamento dos dados</strong></p>
+        <p>
+            Algumas informações são armazenadas localmente no navegador,
+            por meio do recurso localStorage, para demonstrar o funcionamento
+            das funcionalidades do site.
+        </p>
+
+        <p><strong>4. Segurança e privacidade</strong></p>
+        <p>
+            Por ser um protótipo acadêmico, o VivaSUS não deve receber
+            dados pessoais verdadeiros nem informações reais de saúde.
+        </p>
+
+        <p><strong>5. Exclusão das informações</strong></p>
+        <p>
+            As informações armazenadas localmente podem ser apagadas
+            por meio da limpeza dos dados do navegador.
+        </p>
+
+        <p><strong>6. Finalidade do projeto</strong></p>
+        <p>
+            As informações são utilizadas exclusivamente para demonstrar
+            as funcionalidades propostas no projeto acadêmico.
+        </p>
+
+        <button type="button" id="closePrivacyPolicyBtn" class="btn">
+            Fechar política
+        </button>
+
+    </div>
+</div>
+<!-- FIM DA POLÍTICA DE PRIVACIDADE -->
 
 <!-- MODAL DE INFORMAÇÕES -->
 <div id="modal" class="modal" aria-hidden="true">
@@ -442,6 +671,23 @@
         <button class="close" type="button" onclick="closeAdmin()" aria-label="Fechar">×</button>
         <span class="tag">ADMINISTRADOR</span>
         <h2>Painel de controle</h2>
+        <div class="admin-dashboard">
+    <div class="admin-stat">
+        <span>Agendamentos</span>
+        <strong id="adminAppointmentsCount">0</strong>
+    </div>
+    
+
+    <div class="admin-stat">
+        <span>Solicitações domiciliares</span>
+        <strong id="adminHomeCareCount">0</strong>
+    </div>
+
+    <div class="admin-stat">
+        <span>Cadastros de cuidadores</span>
+        <strong id="adminCaregiversCount">0</strong>
+    </div>
+</div>
 
         <label for="adminUnit">Unidade</label>
         <select id="adminUnit"></select>
