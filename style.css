@@ -194,10 +194,20 @@ article button:hover,
         linear-gradient(90deg, rgba(12,53,65,0.94), rgba(12,53,65,0.48)),
         url("hospital-bg.jpg") center/cover no-repeat;
     color: white;
+    gap: 40px;
 }
 
 .hero-content {
     max-width: 650px;
+    flex: 1;
+}
+
+.hero-image {
+    width: 320px;
+    max-width: 40%;
+    height: auto;
+    border-radius: 15px;
+    object-fit: contain;
 }
 
 .hero h1 {
@@ -994,6 +1004,8 @@ body.easy-mode textarea {
     .hero {
         min-height: 420px;
         padding: 65px 6%;
+        flex-direction: column;
+        gap: 25px;
     }
 
     .section,
